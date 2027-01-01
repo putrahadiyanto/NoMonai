@@ -1,0 +1,165 @@
+# Agent Working Rules — NoMonai
+
+> Status: V2 design contract · Last updated: 2027-01-01
+>
+> These rules apply to every AI agent and human contributor working in this repository. Read [`README.md`](./README.md) first, then the documents listed below.
+
+## Before you write code
+
+1. Read [`README.md`](./README.md), [`product-spec.md`](./product-spec.md), and [`domain-model.md`](./domain-model.md).
+2. Read [`architecture.md`](./architecture.md) and [`design-system.md`](./design-system.md).
+3. Read the spec for the screen or feature you are changing in [screen specifications](product-spec.md#6-first-release).
+4. Read [`data-and-persistence.md`](./data-and-persistence.md) if the change touches storage, queries, exports, or receipts.
+5. Check the relevant topic spec for existing choices and their rationale.
+
+Do not start from the mockup HTML alone. The mockups are visual references, not a specification.
+
+## Non-negotiables
+
+1. **Money is integer minor units.** Never use `double`, `num`, or floating-point math for money. Use the `Money` value object. `Rp12.400` is `12400` whole rupiah.
+2. **Every transaction balances.** Sum of debits equals sum of credits. All ledger writes go through `LedgerService`. Never insert, update, or delete `ledger_entries` directly from a widget, provider, or ad-hoc repository method.
+3. **Ledger entries are immutable.** Corrections are made by voiding a transaction and posting a replacement, or by voiding and re-posting. No hard deletes in normal operation.
+4. **Local-first.** MVP has no network calls, no sign-in, no telemetry, no analytics SDKs, and no remote fonts. Everything needed at runtime ships with the app or lives in local storage.
+5. **Light mode only.** No dark theme, Forest summary cards on light canvas, no theme switcher.
+6. **One token set.** Use `AppColors`, `AppSpacing`, `AppRadii`, and `AppTypography`. No raw hex colors in widgets. Only bundled institution marks retain brand colors.
+7. **No decorative additions.** No gradients, glassmorphism, illustrations, emojis, marketing banners, or ornamental icons. The UI is a bank statement, not a landing page.
+8. **Material Symbols Outlined only.** Use the bundled `material_symbols_icons` package or the bundled Material Symbols font. Do not mix icon families.
+9. **Tabular figures for every monetary value and date-aligned number.** Use `FontFeature.tabularFigures()`.
+10. **Minimum 44 × 44 tap targets.** Icon-only buttons need a 44px hit area and a semantic label.
+11. **Design folder is read-only.** Never edit anything under `design/` unless the user explicitly asks. Treat screenshots and HTML as references.
+12. **Ask before inventing.** If a screen does not define a state or interaction, follow the patterns in these specs. If it still is not covered, stop and ask rather than inventing a new visual language.
+
+## Architecture rules
+
+- Follow the feature-first structure in [`architecture.md`](./architecture.md). Do not create parallel `models/`, `services/`, or `utils/` dumping grounds.
+- Use feature-first MVVM. Riverpod view models coordinate domain commands and repository reads. Keep LedgerService pure Dart and inject storage through domain interfaces.
+- Use Riverpod for shared state. `setState` is acceptable only for ephemeral local UI state (focus, expansion, text controllers).
+- Use GoRouter for named screens. Follow [shared navigation](design-system.md#shared-navigation) for Android Back and tab state.
+- Repositories expose streams for reactive reads and `Future`s for writes. UI reads `AsyncValue`; no manual polling.
+- Keep business logic out of `build()`. Formatting helpers are fine; accounting logic is not.
+- Prefer small, composable widgets in `presentation/widgets/`. Reuse design-system components instead of re-implementing cards, badges, or rows.
+- Use `const` constructors where possible. Keep widget rebuild scope narrow.
+- No new package without a concrete need. Add it to [`architecture.md`](./architecture.md) and justify it in the change description.
+- No `print` in production paths. Use `debugPrint` behind `kDebugMode` only.
+
+## Accounting rules
+
+- Read [`domain-model.md`](./domain-model.md) before touching transactions, accounts, debts, or dashboard math.
+- Use the transaction recipes exactly. Do not invent a new transaction type without updating the domain model, schema, and tests.
+- New manual transactions default to `cleared`. Only seed/imported data may be `reconciled` in MVP.
+- Voided transactions are excluded from every list, total, balance, and export unless the export explicitly includes a status column.
+- Editing accounting fields (amount, account, category, date, type) voids the original and posts a replacement linked with `replaces_transaction_id`. Metadata-only edits (title, notes, receipt) update in place.
+- Protect allocated principals. Reverse a payment through the dedicated ledger action. Preserve its allocations for audit.
+- Opening-balance transactions are generated by the ledger service, not by the UI.
+- If an operation would unbalance the ledger or break an invariant, fail loudly. Never "fix" it silently.
+
+## UI rules
+
+- Follow [`design-system.md`](./design-system.md) for tokens, type, spacing, and components.
+- Use the V2 spacing and radius tokens and compare with the [frame index](figcraft-index.md).
+- Use the exact labels in the screen specs. Sentence case for titles, uppercase only for micro labels and badges.
+- Amounts always carry a sign when direction matters: `+Rp` income, `−Rp` expense, no sign for transfers and debt principal.
+- Never rely on color alone. Pair color with a sign, label, or badge.
+- Every list has loading, empty, and error states. No blank screens.
+- Use the standard empty/loading/error widgets. No illustrations.
+- Keep the bottom navigation visible only on the four tab roots. Details, Add Transaction, Settings, and management screens are pushed without it.
+- Respect safe areas, text scaling up to 1.3×, and Android back behavior.
+- Do not use `user-scalable=no` thinking from the web mockups; Flutter handles text scaling natively.
+
+## Data rules
+
+- Use Drift and encrypted SQLite for every persistent ledger. Follow the encrypted open contract in [data and persistence](data-and-persistence.md#encrypted-open-and-recovery). Never fall back to plaintext or reset an unreadable ledger.
+- Follow the schema in [`data-and-persistence.md`](./data-and-persistence.md). Schema changes require a migration and a test.
+- Foreign keys are enabled. Use transactions for multi-table writes (transaction + entries + debt item + receipt).
+- Never store money as `REAL`. Use `INTEGER` minor units.
+- Store UTC instants for timestamps and a local calendar date for grouping. Due dates are `YYYY-MM-DD`.
+- Receipts are copied into the app's support directory; never reference an external picker path after import.
+- CSV export is user-initiated and goes through the share sheet. No automatic uploads.
+
+## Testing and quality gates
+
+After scaffolding, run these checks from the project root before declaring work done. During iteration, run the affected tests first. Report unavailable gates explicitly.
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+- `flutter analyze` must report zero issues.
+- `flutter test` must be green.
+- New ledger recipe → unit test proving debits equal credits and balances update correctly.
+- New screen or state → widget test covering happy path plus empty/error where applicable.
+- Bug fix → regression test that fails before the fix.
+- Money parsing/formatting changes → table-driven tests, including zero, negative display, max value, and malformed input.
+- Database changes → migration test from the previous schema version.
+- UI changes → check at 320px and 360px widths, 390×844 and at text scale 1.3. Update the development gallery and representative goldens for changed shared components.
+
+### Before merging locally
+
+Run the full checks above plus `flutter test --coverage --branch-coverage` and `flutter build apk --debug --flavor dev`. Evaluate [coverage gates](architecture.md#167-coverage-gates) against the LCOV report. A successful test command alone does not enforce thresholds. Run affected Android journeys for changed flows. Block merging on failed checks or unexplained visual differences.
+
+### Before a personal release
+
+Run the full Android integration suite and the [release checklist](roadmap.md#7-release-checklist). Test on a physical Android phone with synthetic data, profile performance and verify the signed prod APK and upgrade path. Record device, build version, results and any untested scenarios.
+
+## Workflow
+
+1. **Plan.** State which spec files govern the change and list the files you will touch.
+2. **Implement.** Write failing tests first for money, ledger, debt allocation, migrations, backup validation and bug fixes. Develop UI with widget tests alongside it. Review against FigCraft before approving goldens. Keep the change scoped. Do not refactor unrelated code.
+3. **Verify.** Run the quality gates. Fix warnings, not just errors.
+4. **Update docs.** Update the owning spec in place with the current rule and its rationale. Link related specs without creating a central decision log.
+5. **Report.** Summarize what changed, what was tested, and any open questions.
+
+## Definition of done
+
+A task is done only when all of these are true:
+
+- [ ] Behavior matches the relevant screen spec and domain model.
+- [ ] All states are implemented: loading, empty, error, and success.
+- [ ] Accounting invariants hold; ledger service tests pass.
+- [ ] `flutter analyze` is clean.
+- [ ] `flutter test` is green.
+- [ ] No raw hex colors, no new icon family, no dark-mode code.
+- [ ] Tap targets are at least 44×44; icon buttons have semantics labels.
+- [ ] Layout survives text scale 1.3× without overflow.
+- [ ] Money uses tabular figures and correct signs.
+- [ ] The owning spec reflects any behavior changes.
+- [ ] No debug prints, dead code, or commented-out blocks left behind.
+
+## When to stop and ask
+
+Ask instead of guessing when:
+
+- A screen state is not covered by the specs (e.g., multi-currency).
+- A change would alter the accounting model or an invariant.
+- A new dependency would be required.
+- A design detail conflicts with the design system in a way that changes the visual language.
+- A requested behavior would break local-first or privacy constraints.
+- You are tempted to add a color, gradient, illustration, or animation not in the system.
+
+When asking, state the ambiguity, the options, and your recommendation. Do not silently pick a third path.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `flutter pub get` | Install packages |
+| `dart run build_runner build --delete-conflicting-outputs` | Generate Drift code |
+| `flutter analyze` | Static analysis |
+| `flutter test` | Unit and widget tests |
+| `flutter run --flavor dev` | Run on the connected device |
+| `flutter test integration_test --flavor dev -d <device-id>` | Integration tests |
+| `flutter build apk --debug --flavor dev` | Android debug build |
+| `flutter build apk --release --flavor prod` | Android release build check |
+
+## Commit and change hygiene
+
+- Use local Git with stable `main` and short-lived branches such as `feat/ledger` or `fix/payment-reversal`. Review the diff and squash completed branches into main after verification. No remote is required.
+- Keep commits focused. One feature or fix per commit.
+- Use conventional commit prefixes when git is initialized: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
+- Never commit generated build artifacts, local databases, receipt files, or secrets.
+- Do not reformat unrelated files.
+- If you add a dependency, explain why in the commit body and update [`architecture.md`](./architecture.md).
