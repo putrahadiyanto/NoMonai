@@ -79,6 +79,22 @@ void main() {
     }
   });
 
+  testWidgets('tapping outside quick actions keeps the original tab', (
+    tester,
+  ) async {
+    await pumpNoMonai(tester);
+    await tester.tap(find.byKey(const ValueKey('nav-accounts')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('center-fab')));
+    await tester.pumpAndSettle();
+    await tester.tapAt(
+      tester.getCenter(find.byKey(const ValueKey('nav-debts'))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Expense'), findsNothing);
+    expect(find.byKey(accountsKey), findsOneWidget);
+  });
+
   testWidgets('quick actions open, dismiss and route by type', (tester) async {
     final semantics = tester.ensureSemantics();
 

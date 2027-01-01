@@ -57,9 +57,9 @@ Start with [working rules](AGENTS.md). Use the [product spec](product-spec.md) f
 ## Status
 
 - **Specs:** Core V2 release contract.
-- **Implementation:** not started.
-- **Next step:** M0 scaffold in [`roadmap.md`](./roadmap.md) — Flutter project, theme, shell, and routes.
-- **Design folder:** unchanged and treated as read-only reference.
+- **Implementation:** Android M0 shell and placeholder routes are present.
+- **Next step:** Verify M0 on Android and implement the [M1 ledger and storage milestones](roadmap.md).
+- **Legacy design folder:** treat as read-only when present. Use the bundled FigCraft snapshot for V2.
 
 ## Maintaining these specs
 

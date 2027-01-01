@@ -31,7 +31,20 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
+/android/.kotlin/
 /coverage/
+*.g.dart
+*.jks
+*.keystore
+*.p12
+*.nomonai
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.apk
+*.aab
 
 # Symbolication related
 app.*.symbols

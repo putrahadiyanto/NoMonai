@@ -49,7 +49,7 @@ Build the production flavor:
 flutter build apk --release --flavor prod
 ```
 
-Check both universal APKs for unstripped Flutter engines with Python 3:
+Check both universal APKs for stripped Flutter engines and SQLite3MultipleCiphers on each ABI with Python 3:
 
 ```bash
 python tool/check_apk_symbols.py build/app/outputs/flutter-apk/app-dev-debug.apk build/app/outputs/flutter-apk/app-prod-release.apk
@@ -59,8 +59,9 @@ For a smaller install, run `flutter build apk --release --flavor prod --split-pe
 and choose the APK matching the device ABI from `build/app/outputs/flutter-apk/`.
 Use `adb shell getprop ro.product.cpu.abi` to identify a connected phone.
 
-Release builds currently use the local debug signing config; configure personal
-release signing outside source control before distributing.
+Without a personal key, the production build is unsigned and intended for inspection only. For installation, create a private, Git-ignored `android/key.properties` with `storeFile` (absolute path with forward slashes), `storePassword`, `keyAlias` and `keyPassword`. Keep the keystore outside the checkout. Back it up securely and verify the APK signing certificate before installing. A debug-signed installation cannot be updated with a different key. Preserve any existing data before changing signing identity.
+
+Use dev for debug and profile runs. Only prod builds the release variant. The SQLite3MultipleCiphers build hook enables cipher support. The M0 shell does not yet open a persistent ledger or manage encryption keys.
 
 ## Android flavors
 

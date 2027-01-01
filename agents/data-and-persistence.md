@@ -16,7 +16,7 @@
 
 ### Encrypted open and recovery
 
-Use Drift with an encryption-capable SQLite build from the first persistent write. SQLite3MultipleCiphers is the candidate backend pending Android validation. Run database work off the UI isolate. Apply the following rules to every connection, including migrations and background workers.
+Use Drift with an encryption-capable SQLite build from the first persistent write. The sqlite3 build hook selects SQLite3MultipleCiphers. A host test verifies cipher availability. Verify the packaged Android library and encrypted file behavior on device before using real data. Run database work off the UI isolate. Apply the following rules to every connection, including migrations and background workers.
 
 1. Distinguish a new installation from an existing store before creating files. Only for a verified new store, generate a random per-installation database key with a platform cryptographic random generator. Protect it with Android Keystore-backed wrapping. Persist and verify key availability before database creation. Never embed a shared secret or ask for an app PIN.
 2. Verify cipher support at runtime in release builds. Apply the key through the supported encryption library before any schema reads, migrations, seeding or ordinary pragmas. Validate access to the schema before publishing the connection to Drift. Never fall back to plaintext.

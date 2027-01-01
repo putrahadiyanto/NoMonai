@@ -88,16 +88,28 @@ class _AppShellState extends State<AppShell> {
                       child: widget.navigationShell,
                     ),
                   ),
+                  Positioned(
+                    left: AppSpacing.pagePadding,
+                    right: AppSpacing.pagePadding,
+                    bottom: navBottom,
+                    child: _BottomNav(
+                      currentIndex: currentIndex,
+                      onSelected: _selectTab,
+                    ),
+                  ),
                   Positioned.fill(
-                    child: IgnorePointer(
-                      ignoring: !_quickActionsOpen,
-                      child: AnimatedOpacity(
-                        opacity: _quickActionsOpen ? 1 : 0,
-                        duration: quickActionDuration,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _closeQuickActions,
-                          child: const ColoredBox(color: AppColors.scrim),
+                    child: BlockSemantics(
+                      blocking: _quickActionsOpen,
+                      child: IgnorePointer(
+                        ignoring: !_quickActionsOpen,
+                        child: AnimatedOpacity(
+                          opacity: _quickActionsOpen ? 1 : 0,
+                          duration: quickActionDuration,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _closeQuickActions,
+                            child: const ColoredBox(color: AppColors.scrim),
+                          ),
                         ),
                       ),
                     ),
@@ -131,15 +143,6 @@ class _AppShellState extends State<AppShell> {
                           : const SizedBox.shrink(
                               key: ValueKey('quick-actions-closed'),
                             ),
-                    ),
-                  ),
-                  Positioned(
-                    left: AppSpacing.pagePadding,
-                    right: AppSpacing.pagePadding,
-                    bottom: navBottom,
-                    child: _BottomNav(
-                      currentIndex: currentIndex,
-                      onSelected: _selectTab,
                     ),
                   ),
                   Positioned(

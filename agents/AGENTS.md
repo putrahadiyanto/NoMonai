@@ -82,7 +82,7 @@ After scaffolding, run these checks from the project root before declaring work 
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
@@ -147,7 +147,7 @@ When asking, state the ambiguity, the options, and your recommendation. Do not s
 | Command | Purpose |
 |---|---|
 | `flutter pub get` | Install packages |
-| `dart run build_runner build --delete-conflicting-outputs` | Generate Drift code |
+| `dart run build_runner build` | Generate Drift code |
 | `flutter analyze` | Static analysis |
 | `flutter test` | Unit and widget tests |
 | `flutter run --flavor dev` | Run on the connected device |

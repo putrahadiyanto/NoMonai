@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingFile = rootProject.file("key.properties")
+val personalKey = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
 }
 
 android {
@@ -26,10 +33,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (signingFile.isFile) {
+            create("personal") {
+                storeFile = rootProject.file(personalKey.getProperty("storeFile"))
+                storePassword = personalKey.getProperty("storePassword")
+                keyAlias = personalKey.getProperty("keyAlias")
+                keyPassword = personalKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Release signing is supplied outside source control for personal releases.
-            signingConfig = signingConfigs.getByName("debug")
+            // Unsigned verification builds are safe to produce on a fresh checkout.
+            signingConfig = signingConfigs.findByName("personal")
         }
     }
 
@@ -45,6 +63,14 @@ android {
             dimension = "environment"
             resValue("string", "app_name", "NoMonai")
         }
+    }
+}
+
+// Only production releases may use the personal application ID and key.
+androidComponents {
+    beforeVariants { variant ->
+        val isProd = variant.productFlavors.any { it.second == "prod" }
+        variant.enable = isProd == (variant.buildType == "release")
     }
 }
 

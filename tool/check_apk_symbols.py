@@ -1,4 +1,4 @@
-"""Check Flutter engine ELF sections in one or more Android APKs (Python 3)."""
+"""Check Flutter symbols and encryption-capable SQLite packaging in Android APKs."""
 
 import argparse
 from pathlib import Path
@@ -33,6 +33,11 @@ def check(path):
             raise ValueError("No Flutter engine found")
         passed = True
         for name in engines:
+            directory = name.rsplit("/", 1)[0]
+            if (f"{directory}/libsqlite3mc.so" not in apk.namelist()
+                    or f"{directory}/libsqlite3.so" in apk.namelist()):
+                print(f"  {directory}: expected SQLite3MultipleCiphers only")
+                passed = False
             with apk.open(name) as stream:
                 size = symbol_bytes(stream)
             print(f"  {name}: {size:,} debug/symbol bytes")

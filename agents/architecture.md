@@ -21,7 +21,7 @@ Non-goals for MVP: cloud sync, multi-user, offline conflict resolution, cloud ba
 
 Build the Android client with Flutter and Dart. Riverpod provides state and dependency injection for feature-first MVVM. Keep the ledger in pure Dart for independent testing. Use GoRouter and [Drift with encrypted SQLite](data-and-persistence.md#encrypted-open-and-recovery).
 
-The [Flutter UI foundation](design-system.md#flutter-foundation) and its asset and formatting packages are confirmed. Cipher integration and other unconfirmed packages remain open. See section 16 for testing.
+The [Flutter UI foundation](design-system.md#flutter-foundation) and its asset and formatting packages are confirmed. The SQLite3MultipleCiphers build hook is configured. Runtime key handling and Android device checks are pending. See section 16 for testing.
 
 | Concern | Choice | Why |
 |---|---|---|
@@ -524,7 +524,7 @@ Generate Drift code locally with build_runner. Commit the app lockfile, schema s
 
 ### Personal Android releases
 
-Build a release APK locally with a dedicated private signing key. Keep the keystore and credentials outside source control and maintain a secure offline copy. This key signs app updates and is separate from device encryption keys and archive passwords. Verify the APK signature before installation. Keep the application ID and signing identity stable and increment the Android version code for each update.
+Enable debug and profile variants for dev and release for prod. Never substitute the debug key for a missing release key. Without local signing properties, produce an unsigned inspection artifact only. Build an installable release APK locally with a dedicated private signing key. Keep the keystore and credentials outside source control and maintain a secure offline copy. This key signs app updates and is separate from device encryption keys and archive passwords. Verify the APK signature before installation. Keep the application ID and signing identity stable and increment the Android version code for each update.
 
 Install updates over the existing app. Never uninstall or clear storage to resolve a signature mismatch. Stop and verify the build identity. Before upgrading a real ledger, verify a recent encrypted archive copied off the phone. Test upgrades with synthetic data first.
 
