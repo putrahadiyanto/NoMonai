@@ -31,6 +31,7 @@ The [Flutter UI foundation](design-system.md#flutter-foundation) and its asset a
 | Database | Drift + encrypted SQLite | Typed SQL, reactive streams, migrations, transactions |
 | Money | Custom `Money` value object | Integer whole rupiah, no floating point |
 | Formatting | `intl` | Currency, dates, pluralization |
+| Local time | `clock` | Time-based greetings and deterministic date tests |
 | IDs | `uuid` | UUID v7 preferred, v4 fallback |
 | UI | Flutter Material controls with NoMonai theme and components | Native layout, animation, haptics and CustomPainter charts |
 | Institution artwork | `flutter_svg` and Flutter image assets | Bundled SVG, PNG and WebP |
@@ -41,7 +42,7 @@ The [Flutter UI foundation](design-system.md#flutter-foundation) and its asset a
 | Share/export | `share_plus`, `csv` | CSV export through the system share sheet |
 | App metadata | `package_info_plus` | Version display |
 | Collections | `collection` | Equality, grouping helpers |
-| Tests | `flutter_test`, `integration_test`, `mocktail`, `fake_async`, `clock` | Flutter tests, selective mocks, controlled timers and dates |
+| Tests | `flutter_test`, `integration_test`, `mocktail`, `fake_async` | Flutter tests, selective mocks and controlled timers |
 | Codegen | `drift_dev`, `build_runner` | Drift only |
 | Lints | `flutter_lints`, `custom_lint`, `riverpod_lint` | Catch provider mistakes early |
 

@@ -4,6 +4,8 @@
 
 Route / · Home. References in [the index](../figcraft-index.md) include First launch / Dashboard, First account / BCA setup, V2 / Home and Quick actions.
 
+Use the phone's local time for the heading on both empty and populated dashboards. Show “Good morning” before noon, “Good afternoon” from noon until 18:00 and “Good evening” from 18:00 until midnight. Refresh at each boundary and on resume. Keep the tab label “Home”.
+
 ## First run
 
 Offer [Restore from backup](settings.md#backup-and-security) before account creation. Only open the local file picker on request. Cancellation returns to first run.

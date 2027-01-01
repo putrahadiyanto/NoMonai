@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nomonai/app/theme/app_colors.dart';
@@ -5,6 +6,26 @@ import 'package:nomonai/app/theme/app_colors.dart';
 import 'test_app.dart';
 
 void main() {
+  testWidgets('local greeting changes while the Home tab keeps its label', (
+    tester,
+  ) async {
+    var now = DateTime(2027, 1, 1, 11, 59, 59);
+    await withClock(Clock(() => now), () async {
+      await pumpNoMonai(tester);
+      expect(find.widgetWithText(AppBar, 'Good morning'), findsOneWidget);
+      now = DateTime(2027, 1, 1, 12);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.widgetWithText(AppBar, 'Good afternoon'), findsOneWidget);
+      now = DateTime(2027, 1, 1, 18);
+      await tester.pump(const Duration(hours: 6));
+      expect(find.widgetWithText(AppBar, 'Good evening'), findsOneWidget);
+      now = DateTime(2027, 1, 2);
+      await tester.pump(const Duration(hours: 6));
+      expect(find.widgetWithText(AppBar, 'Good morning'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+    });
+  });
+
   testWidgets('starts on Home in light theme with four tabs and center FAB', (
     tester,
   ) async {
